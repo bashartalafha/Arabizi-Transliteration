@@ -342,7 +342,7 @@ def main(s):
         decoder_input = np.zeros(shape=(len(encoder_input), OUTPUT_LENGTH))
         decoder_input[:,0] = encoding.CHAR_CODE_START
         for i in range(1, OUTPUT_LENGTH):
-            output = model.predict([encoder_input, decoder_input]).argmax(axis=2)
+            output = model.predict([encoder_input, decoder_input], verbose=0).argmax(axis=2)
             decoder_input[:,i] = output[:,i]
         return decoder_input[:,1:]
 
@@ -358,6 +358,52 @@ def main(s):
         decoder_output = generate(text)
         return decode(output_decoding, decoder_output[0])
 
+
+    if os.environ.get("SUMMARY"):
+        import json
+        limit = int(os.environ.get("SUMMARY_N", 0))
+        pool = [w for w in testing_input if len(w) <= 8]
+        n_long = len(testing_input) - len(pool)
+        if limit:
+            pool = pool[:limit]
+        tot = np.zeros(7)
+        rows = []
+        for wd in pool:
+            seq, _ = generate_with_attn(wd)
+            k = len(decode(output_decoding, seq))
+            if k == 0:
+                continue
+            phi = np.abs(shapley(wd, seq)[:k])
+            per = np.zeros(7)
+            for i in range(phi.shape[0]):
+                for j in range(phi.shape[1]):
+                    per[min(max(j - i, -3), 3) + 3] += phi[i, j]
+            s = per.sum()
+            if s <= 0:
+                continue
+            tot += per
+            rows.append({"word": wd, "pred": decode(output_decoding, seq), "near": float(per[2:5].sum() / s), "share": (per / s).tolist()})
+        pooled = (tot / tot.sum()).tolist()
+        near_mean = float(np.mean([r["near"] for r in rows]))
+        print("SUMMARY words", len(rows), "excluded_long", n_long)
+        print("SUMMARY pooled share by offset -3..+3:", [round(x, 4) for x in pooled])
+        print("SUMMARY mean near-diagonal share (offsets -1..+1):", round(near_mean, 4))
+        json.dump({"model": saver_folder, "n_words": len(rows), "n_excluded_long": n_long, "offsets": list(range(-3, 4)), "pooled": pooled, "near_mean": near_mean, "rows": rows}, open(saver_folder + "/shapley_summary.json", "w"))
+        sys.exit(0)
+
+    if os.environ.get("DEMO"):
+        import sys
+        if len(sys.argv) > 2:
+            for w in sys.argv[2:]:
+                print(w, "->", to_arabic(w))
+        else:
+            print("Type an Arabizi word (empty line to quit)")
+            while True:
+                w = input("arabizi> ").strip()
+                if not w:
+                    break
+                print(w, "->", to_arabic(w))
+        sys.exit(0)
 
     common_american_names = ['zalameh', 'm7mad', 'a5bark', '7elo', 'kefak', 'tamam']
     for name in common_american_names:
