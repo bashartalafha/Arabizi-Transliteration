@@ -12,7 +12,7 @@ def build_characters_encoding(names):
     count = 2
     encoding = {}
     decoding = {1: 'START'}
-    for c in set([c for name in names for c in name]):
+    for c in sorted(set([c for name in names for c in name])):
         encoding[c] = count
         decoding[count] = c
         count += 1

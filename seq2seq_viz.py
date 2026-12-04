@@ -56,16 +56,21 @@ class Attention(Layer):
         else:
             valid = tf.cast(tf.not_equal(src, 0), scores.dtype)           # real characters, not padding
             S = tf.reduce_sum(valid, axis=1)                              # true word length
-            p = S[:, None] * tf.sigmoid(tf.matmul(tf.tanh(tf.matmul(dec, self.Wp)), self.vp)[..., 0])
+            if self.kind == "localm":
+                tt = tf.maximum(tf.cast(tf.range(tf.shape(dec)[1]), scores.dtype) - 1.0, 0.0)
+                p = tf.minimum(tt[None, :], (S - 1.0)[:, None])
+            else:
+                p = S[:, None] * tf.sigmoid(tf.matmul(tf.tanh(tf.matmul(dec, self.Wp)), self.vp)[..., 0])
             pos = tf.cast(tf.range(tf.shape(src)[1]), scores.dtype)[None, None, :]
             dist = pos - p[:, :, None]                                    # distance to predicted centre
-            Ds = [self.D] if self.kind == "localp" else list(self.Ds)
+            Ds = [self.D] if self.kind in ("localp", "localm") else list(self.Ds)
             ws = []
             for d in Ds:
                 gauss = tf.exp(-tf.square(dist) / (2.0 * (d / 2.0) ** 2))
                 keep = tf.logical_and(tf.abs(dist) <= d, valid[:, None, :] > 0)
                 sc = tf.where(keep, scores, tf.constant(-1e9, scores.dtype))
-                ws.append(tf.nn.softmax(sc, axis=-1) * gauss)
+                wt = tf.nn.softmax(sc, axis=-1)
+                ws.append(wt if self.kind == "localm" else wt * gauss)
             if len(ws) == 1:
                 w = ws[0]
             else:
@@ -91,7 +96,7 @@ def main(s):
     D = int(os.environ.get("D", 3))
     SEED=s
 
-    saver_folder = "viz/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)+"_attn_"+ATTN+"_"+SCORE+"_D"+str(D)
+    saver_folder = "viz/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)+"_attn_"+ATTN+"_"+SCORE+"_D"+str(D)+("_esacc" if os.environ.get("WEIGHTS") else "")
     if not os.path.exists(saver_folder):
             os.makedirs(saver_folder)
 
@@ -258,7 +263,9 @@ def main(s):
     validation_decoder_output = np.eye(output_dict_size)[encoded_validation_output.astype('int')]
 
     history = None
-    if os.path.isfile(saver_folder+'/model.h5'):
+    if os.environ.get("WEIGHTS"):
+        model.load_weights(os.environ["WEIGHTS"] + "/weights.h5")
+    elif os.path.isfile(saver_folder+'/model.h5'):
         model = load_model(saver_folder+'/model.h5')
     else:
         history = model.fit(x=[training_encoder_input, training_decoder_input], y=training_decoder_output,
