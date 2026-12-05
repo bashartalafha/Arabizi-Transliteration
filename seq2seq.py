@@ -6,18 +6,77 @@ import pandas as pd
 import numpy as np
 import random
 
+import os
+os.environ['TF_USE_LEGACY_KERAS'] = '1'   # must come before tensorflow is imported
+import sys, tf_keras
+sys.modules['keras'] = tf_keras           # old "from keras..." imports now use Keras 2 inside TF 2
 from keras.layers import Input, Embedding, LSTM, TimeDistributed, Dense, Bidirectional, Dropout
 from keras.models import Model, load_model
-
-from keras.layers.normalization import BatchNormalization
+from keras.callbacks import EarlyStopping
+from keras.layers import Layer
 from models import encoding
 
 os.environ["CUDA_DEVICE_ORDER"]="PCI_BUS_ID"   # see issue #152
-os.environ["CUDA_VISIBLE_DEVICES"]="1"
+# os.environ["CUDA_VISIBLE_DEVICES"]="1" # commented out to not break the run
 np.random.seed(1)
 
-from tensorflow import set_random_seed
-set_random_seed(1)
+import tensorflow as tf
+tf.random.set_seed(1)
+
+class Attention(Layer):
+    """Luong et al. (2015) attention. kind: global | localp.  score: dot | general.
+    inputs: [decoder states (B,T,h), encoder states (B,S,h), source char ids (B,S)]
+    output: context vectors (B,T,h)"""
+    def __init__(self, kind="global", score="dot", D=3, Ds=(2, 3, 5), **kw):
+        super(Attention, self).__init__(**kw)
+        self.kind, self.score, self.D = kind, score, D
+        self.Ds = Ds
+        self.supports_masking = True
+
+    def build(self, input_shapes):
+        h = input_shapes[0][-1]
+        if self.score == "general":
+            self.Wa = self.add_weight(name="Wa", shape=(h, h), initializer="glorot_uniform")
+        if self.kind in ("localp", "multip"):
+            self.Wp = self.add_weight(name="Wp", shape=(h, h), initializer="glorot_uniform")
+            self.vp = self.add_weight(name="vp", shape=(h, 1), initializer="glorot_uniform")
+        if self.kind == "multip":
+            self.alpha = self.add_weight(name="alpha", shape=(len(self.Ds),), initializer="zeros")
+        super(Attention, self).build(input_shapes)
+
+    def compute_mask(self, inputs, mask=None):
+        return None
+
+    def call(self, inputs):
+        dec, enc, src = inputs
+        q = dec if self.score == "dot" else tf.matmul(dec, self.Wa)       # general: h_t^T W h_s
+        scores = tf.einsum("btd,bsd->bts", q, enc)
+        if self.kind == "global":
+            w = tf.nn.softmax(scores, axis=-1)                            # same as the original lines
+        else:
+            valid = tf.cast(tf.not_equal(src, 0), scores.dtype)           # real characters, not padding
+            S = tf.reduce_sum(valid, axis=1)                              # true word length
+            if self.kind == "localm":
+                t = tf.maximum(tf.cast(tf.range(tf.shape(dec)[1]), scores.dtype) - 1.0, 0.0)
+                p = tf.minimum(t[None, :], (S - 1.0)[:, None])
+            else:
+                p = S[:, None] * tf.sigmoid(tf.matmul(tf.tanh(tf.matmul(dec, self.Wp)), self.vp)[..., 0])
+            pos = tf.cast(tf.range(tf.shape(src)[1]), scores.dtype)[None, None, :]
+            dist = pos - p[:, :, None]                                    # distance to predicted centre
+            Ds = [self.D] if self.kind in ("localp", "localm") else list(self.Ds)
+            ws = []
+            for d in Ds:
+                gauss = tf.exp(-tf.square(dist) / (2.0 * (d / 2.0) ** 2))
+                keep = tf.logical_and(tf.abs(dist) <= d, valid[:, None, :] > 0)
+                sc = tf.where(keep, scores, tf.constant(-1e9, scores.dtype))
+                wt = tf.nn.softmax(sc, axis=-1)
+                ws.append(wt if self.kind == "localm" else wt * gauss)
+            if len(ws) == 1:
+                w = ws[0]
+            else:
+                a = tf.nn.softmax(self.alpha)
+                w = tf.add_n([a[k] * ws[k] for k in range(len(ws))])
+        return tf.einsum("bts,bsd->btd", w, enc)
 
 def main(s):
     LEARNING_RATE=0.001
@@ -25,14 +84,22 @@ def main(s):
     HIDDEN_NODES = 256
     NUMBER_OF_LAYERS = 1
     EMB_SIZE= 50
-    EPOCHS= 30
+    EPOCHS= int(os.environ.get("EPOCHS", 30))
     LOSS="categorical_crossentropy"
     OPT = "adam"
-    BI = "No"
+    BI = os.environ.get("BI", "No")
     DROPOUT = 0.2
+    ATTN = os.environ.get("ATTN", "global")   # global | localp | multip
+    SCORE = os.environ.get("SCORE", "dot")
+    D = int(os.environ.get("D", 3))
+    ES = os.environ.get("ES", "No")
+    PATIENCE = int(os.environ.get("PATIENCE", 5))
+    MONITOR = os.environ.get("MONITOR", "val_loss")
+    CONF = float(os.environ.get("CONF", 0))
+    CALLBACKS = [EarlyStopping(monitor=MONITOR, patience=PATIENCE, restore_best_weights=True)] if ES == "Yes" else []
     SEED=s
 
-    saver_folder = "logs/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)
+    saver_folder = "logs/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)+"_attn_"+ATTN+"_"+SCORE+"_D"+str(D)+("_es" + ("acc" if MONITOR == "val_accuracy" else "") if ES == "Yes" else "")+("_conf"+str(CONF) if CONF > 0 else "")
     if not os.path.exists(saver_folder):
             os.makedirs(saver_folder)
 
@@ -90,7 +157,9 @@ def main(s):
     print('training size', len(training_input))
     print('validation size', len(validation_input))
 
-    ration =range_of_val + 100
+    # ration =range_of_val + 100
+    TEST_N = 100000   # 100 = the authors' slice; 100000 = whole 10% test split
+    ration = range_of_val + TEST_N
     testing_input = data_input_uniq[range_of_val:ration]
     testing_output = data_output_uniq[range_of_val:ration]
 
@@ -140,7 +209,7 @@ def main(s):
 
     for i in range(NUMBER_OF_LAYERS):
         print("Adding LSTM #"+str(i)+" to Encoder")
-        encoder = LSTM(HIDDEN_NODES, return_sequences=True, unroll=True)(encoder)
+        encoder = LSTM(HIDDEN_NODES, return_sequences=True, unroll=True, recurrent_activation="hard_sigmoid")(encoder)
         #encoder = BatchNormalization()(encoder)
         encoder = Dropout(DROPOUT)(encoder)
     encoder_last = encoder[:,-1,:]
@@ -151,7 +220,7 @@ def main(s):
     decoder = Embedding(output_dict_size, EMB_SIZE, input_length=OUTPUT_LENGTH, mask_zero=True)(decoder_input)
     for i in range(NUMBER_OF_LAYERS):
         print("Adding LSTM #"+str(i)+" to Decoder")
-        decoder = LSTM(HIDDEN_NODES, return_sequences=True, unroll=True)(decoder, initial_state=[encoder_last, encoder_last])
+        decoder = LSTM(HIDDEN_NODES, return_sequences=True, unroll=True, recurrent_activation="hard_sigmoid")(decoder, initial_state=[encoder_last, encoder_last])
         #decoder= BatchNormalization()(decoder)
         decoder = Dropout(DROPOUT)(decoder)
 
@@ -161,11 +230,12 @@ def main(s):
 
     # Equation (7) with 'dot' score from Section 3.1 in the paper.
     # Note that we reuse Softmax-activation layer instead of writing tensor calculation
-    attention = dot([decoder, encoder], axes=[2, 2])
-    attention = Activation('softmax', name='attention')(attention)
-    print('attention', attention)
+    # attention = dot([decoder, encoder], axes=[2, 2])
+    # attention = Activation('softmax', name='attention')(attention)
+    # print('attention', attention)
 
-    context = dot([attention, encoder], axes=[2,1])
+    # context = dot([attention, encoder], axes=[2,1])
+    context = Attention(ATTN, SCORE, D, name='attention')([decoder, encoder, encoder_input])
     print('context', context)
 
     decoder_combined_context = concatenate([context, decoder])
@@ -179,12 +249,22 @@ def main(s):
     model = Model(inputs=[encoder_input, decoder_input], outputs=[output])
 
     from keras import optimizers
-    opt = optimizers.Adam(lr=LEARNING_RATE, beta_1=0.9, beta_2=0.999, epsilon=None, decay=0.0, amsgrad=False)
+    opt = optimizers.Adam(lr=LEARNING_RATE, beta_1=0.9, beta_2=0.999, amsgrad=False)
 
-    model.compile(optimizer=opt, loss='categorical_crossentropy', metrics=['accuracy'])
+    import tensorflow as tf
+    _items = output_decoding.items() if hasattr(output_decoding, 'items') else enumerate(output_decoding)
+    _inv = {c: i for i, c in _items}
+    PAIRS = [(_inv[e], _inv[q]) for e, q in [("\u0635", "\u0633"), ("\u0637", "\u062a"), ("\u0636", "\u062f")] if e in _inv and q in _inv]
+    print("CONF pairs (emphatic idx, plain idx):", PAIRS, "lambda:", CONF)
+    def conf_loss(y_true, y_pred):
+        y_true = tf.cast(y_true, y_pred.dtype)
+        ce = tf.keras.losses.categorical_crossentropy(y_true, y_pred)
+        pen = tf.add_n([y_true[..., e] * y_pred[..., q] for e, q in PAIRS])
+        return ce + CONF * pen
+    LOSS_FN = conf_loss if CONF > 0 else 'categorical_crossentropy'
+    model.compile(optimizer=opt, loss=LOSS_FN, metrics=['accuracy'])
 
     training_encoder_input = encoded_training_input
-    import pdb; pdb.set_trace()
     training_decoder_input = np.zeros_like(encoded_training_output)
     training_decoder_input[:, 1:] = encoded_training_output[:,:-1]
     training_decoder_input[:, 0] = encoding.CHAR_CODE_START
@@ -200,15 +280,16 @@ def main(s):
     if os.path.isfile(saver_folder+'/model.h5'):
         model = load_model(saver_folder+'/model.h5')
     else:
-        history = model.fit(x=[training_encoder_input, training_decoder_input], y=[training_decoder_output],
-            validation_data=([validation_encoder_input, validation_decoder_input], [validation_decoder_output]),
-            verbose=2, batch_size=BATCH_SIZE, epochs=EPOCHS)
+        history = model.fit(x=[training_encoder_input, training_decoder_input], y=training_decoder_output,
+            validation_data=([validation_encoder_input, validation_decoder_input], validation_decoder_output),
+            verbose=2, batch_size=BATCH_SIZE, epochs=EPOCHS, callbacks=CALLBACKS)
+        print("EPOCHS_RUN", len(history.history["loss"]))
 
     #model.fit(x=[training_encoder_input, training_decoder_input], y=[training_decoder_output],
     #         validation_data=([validation_encoder_input, validation_decoder_input], [validation_decoder_output]),
     #        verbose=2, batch_size=BATCH_SIZE, epochs=5)
 
-    #model.save(saver_folder+'/model.h5')
+    model.save_weights(saver_folder+'/weights.h5')
 
     def generate(text):
         encoder_input = encoding.transform(input_encoding, [text.lower()], INPUT_LENGTH)
@@ -238,38 +319,68 @@ def main(s):
 
 
     print('testing size', len(testing_input))
+    # ref = open(saver_folder+"/ref.txt", "w")
+    # pred = open(saver_folder+"/pred.txt", "w")
+
+    # import sys
+    # sum_of_trues=0
+
+    # i=0
+    # for s,t in zip(testing_input,testing_output):
+    #     sys.stdout.write(str(i)+' ')
+    #     ref.write(" ".join(t)+"\n")
+    #     i+=1
+    #     p = to_arabic(s)
+    #     pred.write(" ".join(p)+"\n")
+    # # print(s,"=>",to_arabic(s), (to_arabic(s) == t))
+    #     if p == t:
+    #         sum_of_trues+=1
+
+    # res_file = open(saver_folder+"/results.txt", "w")
+    # res_file.write("Accuracy= "+str(sum_of_trues/(len(testing_input)) ))
+    # print("\nAccuracy=",sum_of_trues/(len(testing_input)))
+    # ref.close()
+    # pred.close()
+
+    # from bleu import moses_multi_bleu
+    # ref_arr = [i.strip() for i in open(saver_folder+"/ref.txt").readlines()]
+    # pred_arr = [i.strip() for i in open(saver_folder+"/pred.txt").readlines()]
+
+    # res_file.write("\nBleu= "+ str(moses_multi_bleu(ref_arr, pred_arr)))
+    # res_file.close()
+
+    def generate_batch(texts):
+        # same decoding as generate(), run on all words at once
+        enc_in = encoding.transform(input_encoding, [t.lower() for t in texts], INPUT_LENGTH)
+        dec_in = np.zeros(shape=(len(enc_in), OUTPUT_LENGTH))
+        dec_in[:,0] = encoding.CHAR_CODE_START
+        for i in range(1, OUTPUT_LENGTH):
+            output = model.predict([enc_in, dec_in], batch_size=256, verbose=0).argmax(axis=2)
+            dec_in[:,i] = output[:,i]
+        return dec_in[:,1:]
+
+    preds = [decode(output_decoding, row) for row in generate_batch(testing_input)]
     ref = open(saver_folder+"/ref.txt", "w")
     pred = open(saver_folder+"/pred.txt", "w")
-
-    import sys
-    sum_of_trues=0
-
-    i=0
-    for s,t in zip(testing_input,testing_output):
-        sys.stdout.write(str(i)+' ')
+    for t, p in zip(testing_output, preds):
         ref.write(" ".join(t)+"\n")
-        i+=1
-        p = to_arabic(s)
         pred.write(" ".join(p)+"\n")
-    # print(s,"=>",to_arabic(s), (to_arabic(s) == t))
-        if p == t:
-            sum_of_trues+=1
-
-    res_file = open(saver_folder+"/results.txt", "w")
-    res_file.write("Accuracy= "+str(sum_of_trues/(len(testing_input)) ))
-    print("\nAccuracy=",sum_of_trues/(len(testing_input)))
     ref.close()
     pred.close()
+
+    hits = [p == t for p, t in zip(preds, testing_output)]
+    acc_all = sum(hits) / len(hits)
+    acc_100 = sum(hits[:100]) / len(hits[:100])
+    print("\nAccuracy (first 100) =", acc_100, "| Accuracy (all", len(hits), ") =", acc_all)
 
     from bleu import moses_multi_bleu
     ref_arr = [i.strip() for i in open(saver_folder+"/ref.txt").readlines()]
     pred_arr = [i.strip() for i in open(saver_folder+"/pred.txt").readlines()]
-
-    res_file.write("\nBleu= "+ str(moses_multi_bleu(ref_arr, pred_arr)))
+    res_file = open(saver_folder+"/results.txt", "w")
+    res_file.write("Accuracy_first100= "+str(acc_100)+"\nAccuracy_all= "+str(acc_all))
+    res_file.write("\nBleu_first100= "+str(moses_multi_bleu(ref_arr[:100], pred_arr[:100])))
+    res_file.write("\nBleu_all= "+str(moses_multi_bleu(ref_arr, pred_arr)))
     res_file.close()
 
-i=51
-while (i<1000):
-    print("\n\nSeed",i)
-    main(i)
-    i+=2
+main(int(sys.argv[1])) # take seed from cmdline
+
