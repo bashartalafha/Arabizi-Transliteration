@@ -1,0 +1,11 @@
+voting over WORDS. weighted and stacked are cross-fitted on the test words (see top of file)
+seed models  mean single  best single    hard  weighted  stacked
+  51      4        65.25        65.81   67.82     69.37    69.37
+  53      4        63.20        65.19   66.43     66.43    66.43
+  55      4        65.19        65.39   66.89     66.84    67.25
+  57      4        63.52        64.57   65.55     65.96    66.12
+  59      4        64.42        65.19   66.79     66.84    67.36
+  61      4        63.82        65.03   66.37     66.17    66.06
+  63      4        63.26        64.41   65.81     66.43    66.53
+mean over seeds: single 64.09  best single 65.08  hard 66.52  weighted 66.86  stacked 67.02
+models in the ensemble: bi=No|global+dot|D3|ES-acc, bi=No|global+dot|D3|ES-acc|conf1.0, bi=No|localp+dot|D3|ES-acc, bi=Yes|global+dot|D3|ES-acc
