@@ -1,0 +1,201 @@
+
+== Per-run scores (re-computed from ref.txt / pred.txt) ==
+config                           seed       acc       cer      bleu bleu_logged sacrebleu
+bi=No|global+dot|D3                51     64.00      9.64     81.14     80.83     81.14
+bi=No|global+dot|D3                53     62.91      9.84     80.63     79.98     80.63
+bi=No|global+dot|D3                55     66.84      9.18     82.05     81.56     82.05
+bi=No|global+dot|D3                57     65.44      8.93     82.53     82.20     82.53
+bi=No|global+dot|D3                59     62.96     10.01     80.22     79.98     80.22
+bi=No|global+dot|D3                61     64.26      9.81     81.55     81.54     81.55
+bi=No|global+dot|D3                63     63.89      9.74     80.52     80.09     80.52
+bi=No|global+dot|D3|ES-acc         51     65.13      9.32     81.77     81.69     81.77
+bi=No|global+dot|D3|ES-acc         53     65.19      9.48     81.42     81.34     81.42
+bi=No|global+dot|D3|ES-acc         55     65.24      9.49     81.64     81.69     81.64
+bi=No|global+dot|D3|ES-acc         57     63.79      9.77     80.94     80.48     80.94
+bi=No|global+dot|D3|ES-acc         59     64.15      9.81     80.53     80.25     80.53
+bi=No|global+dot|D3|ES-acc         61     64.98      9.75     81.45     81.48     81.45
+bi=No|global+dot|D3|ES-acc         63     61.98     10.42     79.25     78.80     79.25
+bi=No|global+dot|D3|ES-acc|conf0.5   51     65.39      9.17     81.90     81.59     81.90
+bi=No|global+dot|D3|ES-acc|conf0.5   53     64.82      9.24     81.63     81.35     81.63
+bi=No|global+dot|D3|ES-acc|conf0.5   55     67.25      9.03     82.64     82.58     82.64
+bi=No|global+dot|D3|ES-acc|conf1.0   51     64.26      9.57     81.62     81.37     81.62
+bi=No|global+dot|D3|ES-acc|conf1.0   53     63.53      9.71     80.90     80.82     80.90
+bi=No|global+dot|D3|ES-acc|conf1.0   55     65.19      9.54     81.61     81.64     81.61
+bi=No|global+dot|D3|ES-acc|conf1.0   57     62.65     10.06     80.48     80.65     80.48
+bi=No|global+dot|D3|ES-acc|conf1.0   59     64.46      9.64     81.05     80.78     81.05
+bi=No|global+dot|D3|ES-acc|conf1.0   61     63.79      9.89     80.95     80.68     80.95
+bi=No|global+dot|D3|ES-acc|conf1.0   63     63.27      9.96     80.11     79.55     80.11
+bi=No|global+dot|D3|ES-acc|conf2.0   51     64.20      9.40     81.42     80.81     81.42
+bi=No|global+dot|D3|ES-acc|conf2.0   53     63.58      9.69     80.68     79.96     80.68
+bi=No|global+dot|D3|ES-acc|conf2.0   55     66.63      9.18     82.20     82.21     82.20
+bi=No|global+general|D3            51     65.19      9.43     81.94     81.74     81.94
+bi=No|global+general|D3            53     62.50      9.81     80.41     79.62     80.41
+bi=No|global+general|D3            55     65.65      9.17     81.64     81.61     81.64
+bi=No|localm+dot|D3                51     65.19      9.46     81.74     81.61     81.74
+bi=No|localm+dot|D3                53     64.20      9.54     81.67     81.40     81.67
+bi=No|localm+dot|D3                55     65.24      9.40     81.42     81.54     81.42
+bi=No|localm+dot|D3|ES-acc         51     63.95      9.38     81.38     81.28     81.38
+bi=No|localp+dot|D3                51     66.12      8.95     82.54     82.55     82.54
+bi=No|localp+dot|D3                53     63.17      9.80     80.71     80.04     80.71
+bi=No|localp+dot|D3                55     65.75      9.27     81.80     81.66     81.80
+bi=No|localp+dot|D3|ES-acc         51     65.50      9.06     82.23     81.96     82.23
+bi=No|localp+dot|D3|ES-acc         53     63.38      9.82     80.60     80.21     80.60
+bi=No|localp+dot|D3|ES-acc         55     64.93      9.21     81.42     81.18     81.42
+bi=No|localp+dot|D3|ES-acc         57     64.51      9.23     81.76     81.38     81.76
+bi=No|localp+dot|D3|ES-acc         59     63.89      9.66     80.59     80.32     80.59
+bi=No|localp+dot|D3|ES-acc         61     64.51      9.66     81.36     81.11     81.36
+bi=No|localp+dot|D3|ES-acc         63     64.36      9.80     80.49     80.17     80.49
+bi=No|localp+general|D3            51     66.01      9.04     82.27     82.08     82.27
+bi=No|localp+general|D3            53     63.84      9.57     80.87     80.38     80.87
+bi=No|localp+general|D3            55     64.72      9.51     81.08     80.83     81.08
+bi=No|multip+dot|D3                51     64.05      9.38     81.06     80.89     81.06
+bi=No|multip+dot|D3                53     62.71      9.73     80.65     80.13     80.65
+bi=No|multip+dot|D3                55     66.99      8.86     82.38     82.50     82.38
+bi=No|multip+dot|D3|ES-acc         51     65.39      8.95     82.28     81.93     82.28
+bi=Yes|global+dot|D3               51     65.86      8.94     82.21     82.13     82.21
+bi=Yes|global+dot|D3               53     64.57      9.67     81.39     81.24     81.39
+bi=Yes|global+dot|D3               55     66.43      8.94     82.17     81.84     82.17
+bi=Yes|global+dot|D3               57     65.03      9.23     82.10     82.17     82.10
+bi=Yes|global+dot|D3               59     64.93      9.51     80.75     80.45     80.75
+bi=Yes|global+dot|D3               61     64.26      9.79     81.03     80.90     81.03
+bi=Yes|global+dot|D3               63     64.41      9.60     80.43     79.77     80.43
+bi=Yes|global+dot|D3|ES-acc        53     60.69     10.47     79.15     78.81     79.15
+bi=Yes|global+dot|D3|ES-acc        55     65.39      9.58     81.40     81.54     81.40
+bi=Yes|localp+dot|D3               51     65.39      9.15     81.86     81.58     81.86
+bi=Yes|localp+dot|D3               53     63.38      9.89     80.63     80.09     80.63
+bi=Yes|localp+dot|D3               55     65.60      9.25     81.62     81.53     81.62
+bi=Yes|localp+dot|D3|ES-acc        51     65.55      9.13     82.21     81.94     82.21
+
+== Mean over seeds ==
+bi=No|global+dot|D3              n=7 acc=64.33±1.40 cer=9.59±0.39 bleu=81.23±0.85 bleu_logged=80.88±0.90 sacrebleu=81.24±0.85
+bi=No|global+dot|D3|ES-acc       n=7 acc=64.35±1.19 cer=9.72±0.36 bleu=81.00±0.88 bleu_logged=80.82±1.06 sacrebleu=81.00±0.88
+bi=No|global+dot|D3|ES-acc|conf0.5 n=3 acc=65.82±1.27 cer=9.15±0.11 bleu=82.06±0.52 bleu_logged=81.84±0.65 sacrebleu=82.06±0.52
+bi=No|global+dot|D3|ES-acc|conf1.0 n=7 acc=63.88±0.83 cer=9.77±0.21 bleu=80.96±0.55 bleu_logged=80.78±0.66 sacrebleu=80.96±0.55
+bi=No|global+dot|D3|ES-acc|conf2.0 n=3 acc=64.81±1.61 cer=9.42±0.25 bleu=81.43±0.76 bleu_logged=80.99±1.14 sacrebleu=81.44±0.76
+bi=No|global+general|D3          n=3 acc=64.45±1.70 cer=9.47±0.32 bleu=81.33±0.81 bleu_logged=80.99±1.19 sacrebleu=81.33±0.81
+bi=No|localm+dot|D3              n=3 acc=64.88±0.58 cer=9.47±0.07 bleu=81.61±0.17 bleu_logged=81.52±0.11 sacrebleu=81.61±0.17
+bi=No|localm+dot|D3|ES-acc       n=1 acc=63.95±0.00 cer=9.38±0.00 bleu=81.38±0.00 bleu_logged=81.28±0.00 sacrebleu=81.38±0.00
+bi=No|localp+dot|D3              n=3 acc=65.01±1.61 cer=9.34±0.43 bleu=81.68±0.92 bleu_logged=81.42±1.27 sacrebleu=81.68±0.92
+bi=No|localp+dot|D3|ES-acc       n=7 acc=64.44±0.68 cer=9.49±0.31 bleu=81.21±0.67 bleu_logged=80.90±0.69 sacrebleu=81.21±0.67
+bi=No|localp+general|D3          n=3 acc=64.86±1.09 cer=9.38±0.29 bleu=81.41±0.76 bleu_logged=81.10±0.88 sacrebleu=81.41±0.76
+bi=No|multip+dot|D3              n=3 acc=64.58±2.19 cer=9.32±0.44 bleu=81.36±0.90 bleu_logged=81.17±1.21 sacrebleu=81.36±0.91
+bi=No|multip+dot|D3|ES-acc       n=1 acc=65.39±0.00 cer=8.95±0.00 bleu=82.28±0.00 bleu_logged=81.93±0.00 sacrebleu=82.28±0.00
+bi=Yes|global+dot|D3             n=7 acc=65.07±0.80 cer=9.38±0.35 bleu=81.44±0.73 bleu_logged=81.21±0.90 sacrebleu=81.44±0.73
+bi=Yes|global+dot|D3|ES-acc      n=2 acc=63.04±3.32 cer=10.02±0.62 bleu=80.28±1.59 bleu_logged=80.18±1.93 sacrebleu=80.27±1.59
+bi=Yes|localp+dot|D3             n=3 acc=64.79±1.23 cer=9.43±0.41 bleu=81.37±0.65 bleu_logged=81.07±0.85 sacrebleu=81.37±0.65
+bi=Yes|localp+dot|D3|ES-acc      n=1 acc=65.55±0.00 cer=9.13±0.00 bleu=82.21±0.00 bleu_logged=81.94±0.00 sacrebleu=82.21±0.00
+
+== Paired difference vs bi=No|global+dot|D3|ES-acc (same seed, same split) ==
+difference = variant - baseline; for CER a negative number is better
+
+bi=No|global+dot|D3  (n=7 paired seeds: [51, 53, 55, 57, 59, 61, 63])
+  acc       mean  -0.02  sd  1.70  95% CI [ -1.59,  +1.55]  p=0.974  wilcoxon p=0.938  better on 3/7   per-seed -1.14 -2.27 +1.60 +1.65 -1.19 -0.72 +1.91
+  cer       mean  -0.13  sd  0.49  95% CI [ -0.58,  +0.32]  p=0.515  wilcoxon p=0.812  better on 3/7   per-seed +0.32 +0.36 -0.31 -0.85 +0.20 +0.06 -0.68
+  bleu      mean  +0.23  sd  0.92  95% CI [ -0.61,  +1.08]  p=0.525  wilcoxon p=0.688  better on 4/7   per-seed -0.63 -0.79 +0.41 +1.59 -0.31 +0.10 +1.27
+  bleu_logged mean  +0.06  sd  1.10  95% CI [ -0.95,  +1.08]  p=0.882  wilcoxon p=0.938  better on 3/7   per-seed -0.86 -1.36 -0.13 +1.72 -0.27 +0.06 +1.29
+  sacrebleu mean  +0.24  sd  0.92  95% CI [ -0.61,  +1.09]  p=0.521  wilcoxon p=0.688  better on 4/7   per-seed -0.63 -0.79 +0.41 +1.59 -0.31 +0.11 +1.27
+
+bi=No|global+dot|D3|ES-acc|conf0.5  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  +0.64  sd  1.23  95% CI [ -2.42,  +3.70]  p=0.465  wilcoxon p=0.750  better on 2/3   per-seed +0.26 -0.36 +2.01
+  cer       mean  -0.28  sd  0.16  95% CI [ -0.67,  +0.11]  p=0.089  wilcoxon p=0.250  better on 3/3   per-seed -0.15 -0.24 -0.46
+  bleu      mean  +0.45  sd  0.48  95% CI [ -0.75,  +1.64]  p=0.249  wilcoxon p=0.250  better on 3/3   per-seed +0.13 +0.21 +1.00
+  bleu_logged mean  +0.27  sd  0.54  95% CI [ -1.08,  +1.61]  p=0.484  wilcoxon p=0.750  better on 2/3   per-seed -0.10 +0.01 +0.89
+  sacrebleu mean  +0.45  sd  0.48  95% CI [ -0.75,  +1.64]  p=0.248  wilcoxon p=0.250  better on 3/3   per-seed +0.13 +0.21 +1.00
+
+bi=No|global+dot|D3|ES-acc|conf1.0  (n=7 paired seeds: [51, 53, 55, 57, 59, 61, 63])
+  acc       mean  -0.47  sd  1.03  95% CI [ -1.43,  +0.48]  p=0.272  wilcoxon p=0.375  better on 2/7   per-seed -0.88 -1.65 -0.05 -1.14 +0.31 -1.19 +1.29
+  cer       mean  +0.05  sd  0.27  95% CI [ -0.21,  +0.30]  p=0.667  wilcoxon p=0.578  better on 2/7   per-seed +0.25 +0.23 +0.05 +0.29 -0.18 +0.14 -0.46
+  bleu      mean  -0.04  sd  0.54  95% CI [ -0.54,  +0.46]  p=0.851  wilcoxon p=0.938  better on 2/7   per-seed -0.15 -0.52 -0.03 -0.46 +0.52 -0.50 +0.86
+  bleu_logged mean  -0.03  sd  0.56  95% CI [ -0.55,  +0.48]  p=0.877  wilcoxon p=0.938  better on 3/7   per-seed -0.32 -0.52 -0.05 +0.17 +0.53 -0.80 +0.75
+  sacrebleu mean  -0.04  sd  0.54  95% CI [ -0.54,  +0.46]  p=0.853  wilcoxon p=0.938  better on 2/7   per-seed -0.16 -0.52 -0.03 -0.46 +0.52 -0.49 +0.86
+
+bi=No|global+dot|D3|ES-acc|conf2.0  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  -0.38  sd  1.57  95% CI [ -4.28,  +3.53]  p=0.717  wilcoxon p=0.750  better on 1/3   per-seed -0.93 -1.60 +1.39
+  cer       mean  -0.01  sd  0.27  95% CI [ -0.68,  +0.67]  p=0.966  wilcoxon p=1.000  better on 1/3   per-seed +0.08 +0.21 -0.31
+  bleu      mean  -0.18  sd  0.67  95% CI [ -1.83,  +1.48]  p=0.691  wilcoxon p=0.750  better on 1/3   per-seed -0.35 -0.74 +0.56
+  bleu_logged mean  -0.58  sd  0.98  95% CI [ -3.03,  +1.87]  p=0.415  wilcoxon p=0.500  better on 1/3   per-seed -0.88 -1.38 +0.52
+  sacrebleu mean  -0.18  sd  0.67  95% CI [ -1.83,  +1.48]  p=0.691  wilcoxon p=0.750  better on 1/3   per-seed -0.35 -0.74 +0.56
+
+bi=No|global+general|D3  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  -0.74  sd  1.69  95% CI [ -4.95,  +3.47]  p=0.528  wilcoxon p=1.000  better on 2/3   per-seed +0.05 -2.69 +0.41
+  cer       mean  +0.04  sd  0.33  95% CI [ -0.79,  +0.87]  p=0.852  wilcoxon p=0.750  better on 1/3   per-seed +0.11 +0.33 -0.32
+  bleu      mean  -0.28  sd  0.64  95% CI [ -1.86,  +1.30]  p=0.526  wilcoxon p=1.000  better on 1/3   per-seed +0.17 -1.01 +0.00
+  bleu_logged mean  -0.58  sd  0.99  95% CI [ -3.03,  +1.87]  p=0.413  wilcoxon p=0.500  better on 1/3   per-seed +0.05 -1.72 -0.08
+  sacrebleu mean  -0.28  sd  0.64  95% CI [ -1.87,  +1.30]  p=0.522  wilcoxon p=0.750  better on 1/3   per-seed +0.17 -1.01 -0.00
+
+bi=No|localm+dot|D3  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  -0.31  sd  0.58  95% CI [ -1.76,  +1.14]  p=0.454  wilcoxon p=1.000  better on 1/3   per-seed +0.05 -0.98 +0.00
+  cer       mean  +0.04  sd  0.12  95% CI [ -0.26,  +0.34]  p=0.645  wilcoxon p=0.750  better on 1/3   per-seed +0.14 +0.06 -0.09
+  bleu      mean  +0.00  sd  0.24  95% CI [ -0.59,  +0.59]  p=1.000  wilcoxon p=1.000  better on 1/3   per-seed -0.03 +0.25 -0.22
+  bleu_logged mean  -0.06  sd  0.11  95% CI [ -0.32,  +0.21]  p=0.456  wilcoxon p=0.500  better on 1/3   per-seed -0.08 +0.06 -0.15
+  sacrebleu mean  -0.00  sd  0.24  95% CI [ -0.59,  +0.59]  p=0.987  wilcoxon p=1.000  better on 1/3   per-seed -0.03 +0.25 -0.22
+
+bi=No|localm+dot|D3|ES-acc  (n=1 paired seeds: [51])
+  acc       mean  -1.19  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 0/1   per-seed -1.19
+  cer       mean  +0.06  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 0/1   per-seed +0.06
+  bleu      mean  -0.39  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 0/1   per-seed -0.39
+  bleu_logged mean  -0.41  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 0/1   per-seed -0.41
+  sacrebleu mean  -0.40  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 0/1   per-seed -0.40
+
+bi=No|localp+dot|D3  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  -0.17  sd  1.61  95% CI [ -4.18,  +3.83]  p=0.870  wilcoxon p=1.000  better on 2/3   per-seed +0.98 -2.01 +0.52
+  cer       mean  -0.09  sd  0.36  95% CI [ -0.99,  +0.81]  p=0.714  wilcoxon p=0.750  better on 2/3   per-seed -0.37 +0.32 -0.22
+  bleu      mean  +0.07  sd  0.74  95% CI [ -1.77,  +1.92]  p=0.880  wilcoxon p=0.750  better on 2/3   per-seed +0.77 -0.71 +0.16
+  bleu_logged mean  -0.16  sd  1.09  95% CI [ -2.85,  +2.54]  p=0.826  wilcoxon p=0.750  better on 1/3   per-seed +0.86 -1.30 -0.03
+  sacrebleu mean  +0.07  sd  0.74  95% CI [ -1.77,  +1.92]  p=0.881  wilcoxon p=0.750  better on 2/3   per-seed +0.77 -0.71 +0.16
+
+bi=No|localp+dot|D3|ES-acc  (n=7 paired seeds: [51, 53, 55, 57, 59, 61, 63])
+  acc       mean  +0.09  sd  1.28  95% CI [ -1.10,  +1.28]  p=0.861  wilcoxon p=0.938  better on 3/7   per-seed +0.36 -1.81 -0.31 +0.72 -0.26 -0.46 +2.38
+  cer       mean  -0.23  sd  0.32  95% CI [ -0.53,  +0.06]  p=0.105  wilcoxon p=0.156  better on 6/7   per-seed -0.26 +0.34 -0.28 -0.55 -0.16 -0.09 -0.62
+  bleu      mean  +0.21  sd  0.69  95% CI [ -0.43,  +0.84]  p=0.457  wilcoxon p=0.688  better on 4/7   per-seed +0.46 -0.82 -0.22 +0.82 +0.06 -0.09 +1.24
+  bleu_logged mean  +0.09  sd  0.86  95% CI [ -0.71,  +0.88]  p=0.800  wilcoxon p=0.938  better on 4/7   per-seed +0.27 -1.13 -0.51 +0.90 +0.07 -0.37 +1.37
+  sacrebleu mean  +0.21  sd  0.69  95% CI [ -0.43,  +0.85]  p=0.455  wilcoxon p=0.578  better on 4/7   per-seed +0.46 -0.82 -0.23 +0.83 +0.06 -0.08 +1.24
+
+bi=No|localp+general|D3  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  -0.33  sd  1.12  95% CI [ -3.12,  +2.46]  p=0.664  wilcoxon p=0.750  better on 1/3   per-seed +0.88 -1.34 -0.52
+  cer       mean  -0.05  sd  0.20  95% CI [ -0.54,  +0.43]  p=0.680  wilcoxon p=1.000  better on 1/3   per-seed -0.28 +0.09 +0.02
+  bleu      mean  -0.20  sd  0.61  95% CI [ -1.72,  +1.31]  p=0.622  wilcoxon p=0.500  better on 1/3   per-seed +0.50 -0.55 -0.56
+  bleu_logged mean  -0.48  sd  0.75  95% CI [ -2.35,  +1.39]  p=0.387  wilcoxon p=0.500  better on 1/3   per-seed +0.39 -0.96 -0.86
+  sacrebleu mean  -0.21  sd  0.61  95% CI [ -1.73,  +1.31]  p=0.618  wilcoxon p=0.500  better on 1/3   per-seed +0.50 -0.55 -0.57
+
+bi=No|multip+dot|D3  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  -0.60  sd  2.16  95% CI [ -5.96,  +4.76]  p=0.676  wilcoxon p=0.750  better on 1/3   per-seed -1.08 -2.48 +1.76
+  cer       mean  -0.11  sd  0.47  95% CI [ -1.27,  +1.05]  p=0.727  wilcoxon p=1.000  better on 1/3   per-seed +0.06 +0.25 -0.64
+  bleu      mean  -0.25  sd  0.86  95% CI [ -2.37,  +1.88]  p=0.667  wilcoxon p=0.750  better on 1/3   per-seed -0.71 -0.77 +0.74
+  bleu_logged mean  -0.40  sd  1.07  95% CI [ -3.05,  +2.25]  p=0.583  wilcoxon p=0.750  better on 1/3   per-seed -0.80 -1.21 +0.81
+  sacrebleu mean  -0.25  sd  0.86  95% CI [ -2.38,  +1.88]  p=0.662  wilcoxon p=0.750  better on 1/3   per-seed -0.72 -0.77 +0.74
+
+bi=No|multip+dot|D3|ES-acc  (n=1 paired seeds: [51])
+  acc       mean  +0.26  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.26
+  cer       mean  -0.37  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed -0.37
+  bleu      mean  +0.51  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.51
+  bleu_logged mean  +0.24  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.24
+  sacrebleu mean  +0.51  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.51
+
+bi=Yes|global+dot|D3  (n=7 paired seeds: [51, 53, 55, 57, 59, 61, 63])
+  acc       mean  +0.72  sd  1.10  95% CI [ -0.30,  +1.73]  p=0.137  wilcoxon p=0.078  better on 5/7   per-seed +0.72 -0.62 +1.19 +1.24 +0.77 -0.72 +2.43
+  cer       mean  -0.34  sd  0.35  95% CI [ -0.67,  -0.01]  p=0.044  wilcoxon p=0.078  better on 5/7   per-seed -0.38 +0.19 -0.55 -0.55 -0.30 +0.04 -0.82
+  bleu      mean  +0.44  sd  0.59  95% CI [ -0.10,  +0.98]  p=0.096  wilcoxon p=0.109  better on 5/7   per-seed +0.44 -0.03 +0.53 +1.16 +0.22 -0.42 +1.18
+  bleu_logged mean  +0.40  sd  0.74  95% CI [ -0.29,  +1.08]  p=0.208  wilcoxon p=0.219  better on 5/7   per-seed +0.44 -0.10 +0.15 +1.69 +0.20 -0.58 +0.97
+  sacrebleu mean  +0.44  sd  0.59  95% CI [ -0.10,  +0.99]  p=0.094  wilcoxon p=0.109  better on 5/7   per-seed +0.44 -0.03 +0.52 +1.16 +0.23 -0.42 +1.18
+
+bi=Yes|global+dot|D3|ES-acc  (n=2 paired seeds: [53, 55])
+  acc       mean  -2.17  sd  3.29  95% CI [-31.70, +27.36]  p=0.522  wilcoxon p=1.000  better on 1/2   per-seed -4.49 +0.15
+  cer       mean  +0.54  sd  0.63  95% CI [ -5.14,  +6.22]  p=0.440  wilcoxon p=0.500  better on 0/2   per-seed +0.99 +0.09
+  bleu      mean  -1.25  sd  1.44  95% CI [-14.15, +11.64]  p=0.433  wilcoxon p=0.500  better on 0/2   per-seed -2.27 -0.24
+  bleu_logged mean  -1.34  sd  1.68  95% CI [-16.46, +13.78]  p=0.462  wilcoxon p=0.500  better on 0/2   per-seed -2.53 -0.15
+  sacrebleu mean  -1.26  sd  1.43  95% CI [-14.12, +11.60]  p=0.431  wilcoxon p=0.500  better on 0/2   per-seed -2.27 -0.25
+
+bi=Yes|localp+dot|D3  (n=3 paired seeds: [51, 53, 55])
+  acc       mean  -0.40  sd  1.22  95% CI [ -3.44,  +2.64]  p=0.632  wilcoxon p=1.000  better on 2/3   per-seed +0.26 -1.81 +0.36
+  cer       mean  +0.00  sd  0.36  95% CI [ -0.90,  +0.90]  p=0.998  wilcoxon p=1.000  better on 2/3   per-seed -0.17 +0.42 -0.24
+  bleu      mean  -0.24  sd  0.48  95% CI [ -1.43,  +0.95]  p=0.477  wilcoxon p=0.750  better on 1/3   per-seed +0.09 -0.79 -0.02
+  bleu_logged mean  -0.51  sd  0.64  95% CI [ -2.11,  +1.09]  p=0.306  wilcoxon p=0.250  better on 0/3   per-seed -0.11 -1.25 -0.16
+  sacrebleu mean  -0.24  sd  0.48  95% CI [ -1.43,  +0.94]  p=0.473  wilcoxon p=0.750  better on 1/3   per-seed +0.09 -0.79 -0.03
+
+bi=Yes|localp+dot|D3|ES-acc  (n=1 paired seeds: [51])
+  acc       mean  +0.41  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.41
+  cer       mean  -0.19  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed -0.19
+  bleu      mean  +0.44  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.44
+  bleu_logged mean  +0.25  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.25
+  sacrebleu mean  +0.43  sd   nan  95% CI [  +nan,   +nan]  p=nan  wilcoxon p=nan  better on 1/1   per-seed +0.43

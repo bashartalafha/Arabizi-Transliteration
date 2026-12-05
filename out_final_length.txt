@@ -1,0 +1,15 @@
+length predictor (trained on the training pairs of each split)
+  seed 51: exact 55.5%   within one letter 96.9%
+  seed 53: exact 55.4%   within one letter 97.5%
+  seed 55: exact 56.8%   within one letter 97.2%
+  seed 57: exact 55.1%   within one letter 97.2%
+  seed 59: exact 55.6%   within one letter 96.4%
+  seed 61: exact 56.0%   within one letter 97.2%
+  seed 63: exact 56.7%   within one letter 96.6%
+
+config                            n   before  after cut    diff  oracle cut   missing before->after   extra before->after
+bi=No|global+dot|D3|ES-acc        7    64.38      52.42  -11.96       65.10     1908 -> 4240       1674 -> 1193  
+bi=No|localp+dot|D3|ES-acc        7    64.47      52.68  -11.79       65.15     1991 -> 4322       1602 -> 1171  
+
+'missing' = letters the model left out, 'extra' = letters it added (edit counts pooled over seeds).
+Cutting can only remove extra letters; it cannot add missing ones. 'oracle cut' uses the TRUE length.
