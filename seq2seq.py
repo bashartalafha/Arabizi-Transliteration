@@ -12,6 +12,7 @@ import sys, tf_keras
 sys.modules['keras'] = tf_keras           # old "from keras..." imports now use Keras 2 inside TF 2
 from keras.layers import Input, Embedding, LSTM, TimeDistributed, Dense, Bidirectional, Dropout
 from keras.models import Model, load_model
+from keras.callbacks import EarlyStopping
 from keras.layers import Layer
 from models import encoding
 
@@ -91,9 +92,14 @@ def main(s):
     ATTN = os.environ.get("ATTN", "global")   # global | localp | multip
     SCORE = os.environ.get("SCORE", "dot")
     D = int(os.environ.get("D", 3))
+    ES = os.environ.get("ES", "No")
+    PATIENCE = int(os.environ.get("PATIENCE", 5))
+    MONITOR = os.environ.get("MONITOR", "val_loss")
+    CONF = float(os.environ.get("CONF", 0))
+    CALLBACKS = [EarlyStopping(monitor=MONITOR, patience=PATIENCE, restore_best_weights=True)] if ES == "Yes" else []
     SEED=s
 
-    saver_folder = "logs/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)+"_attn_"+ATTN+"_"+SCORE+"_D"+str(D)
+    saver_folder = "logs/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)+"_attn_"+ATTN+"_"+SCORE+"_D"+str(D)+("_es" + ("acc" if MONITOR == "val_accuracy" else "") if ES == "Yes" else "")+("_conf"+str(CONF) if CONF > 0 else "")
     if not os.path.exists(saver_folder):
             os.makedirs(saver_folder)
 
@@ -245,7 +251,18 @@ def main(s):
     from keras import optimizers
     opt = optimizers.Adam(lr=LEARNING_RATE, beta_1=0.9, beta_2=0.999, amsgrad=False)
 
-    model.compile(optimizer=opt, loss='categorical_crossentropy', metrics=['accuracy'])
+    import tensorflow as tf
+    _items = output_decoding.items() if hasattr(output_decoding, 'items') else enumerate(output_decoding)
+    _inv = {c: i for i, c in _items}
+    PAIRS = [(_inv[e], _inv[q]) for e, q in [("\u0635", "\u0633"), ("\u0637", "\u062a"), ("\u0636", "\u062f")] if e in _inv and q in _inv]
+    print("CONF pairs (emphatic idx, plain idx):", PAIRS, "lambda:", CONF)
+    def conf_loss(y_true, y_pred):
+        y_true = tf.cast(y_true, y_pred.dtype)
+        ce = tf.keras.losses.categorical_crossentropy(y_true, y_pred)
+        pen = tf.add_n([y_true[..., e] * y_pred[..., q] for e, q in PAIRS])
+        return ce + CONF * pen
+    LOSS_FN = conf_loss if CONF > 0 else 'categorical_crossentropy'
+    model.compile(optimizer=opt, loss=LOSS_FN, metrics=['accuracy'])
 
     training_encoder_input = encoded_training_input
     training_decoder_input = np.zeros_like(encoded_training_output)
@@ -265,13 +282,14 @@ def main(s):
     else:
         history = model.fit(x=[training_encoder_input, training_decoder_input], y=training_decoder_output,
             validation_data=([validation_encoder_input, validation_decoder_input], validation_decoder_output),
-            verbose=2, batch_size=BATCH_SIZE, epochs=EPOCHS)
+            verbose=2, batch_size=BATCH_SIZE, epochs=EPOCHS, callbacks=CALLBACKS)
+        print("EPOCHS_RUN", len(history.history["loss"]))
 
     #model.fit(x=[training_encoder_input, training_decoder_input], y=[training_decoder_output],
     #         validation_data=([validation_encoder_input, validation_decoder_input], [validation_decoder_output]),
     #        verbose=2, batch_size=BATCH_SIZE, epochs=5)
 
-    #model.save(saver_folder+'/model.h5')
+    model.save_weights(saver_folder+'/weights.h5')
 
     def generate(text):
         encoder_input = encoding.transform(input_encoding, [text.lower()], INPUT_LENGTH)

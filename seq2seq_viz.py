@@ -56,16 +56,21 @@ class Attention(Layer):
         else:
             valid = tf.cast(tf.not_equal(src, 0), scores.dtype)           # real characters, not padding
             S = tf.reduce_sum(valid, axis=1)                              # true word length
-            p = S[:, None] * tf.sigmoid(tf.matmul(tf.tanh(tf.matmul(dec, self.Wp)), self.vp)[..., 0])
+            if self.kind == "localm":
+                tt = tf.maximum(tf.cast(tf.range(tf.shape(dec)[1]), scores.dtype) - 1.0, 0.0)
+                p = tf.minimum(tt[None, :], (S - 1.0)[:, None])
+            else:
+                p = S[:, None] * tf.sigmoid(tf.matmul(tf.tanh(tf.matmul(dec, self.Wp)), self.vp)[..., 0])
             pos = tf.cast(tf.range(tf.shape(src)[1]), scores.dtype)[None, None, :]
             dist = pos - p[:, :, None]                                    # distance to predicted centre
-            Ds = [self.D] if self.kind == "localp" else list(self.Ds)
+            Ds = [self.D] if self.kind in ("localp", "localm") else list(self.Ds)
             ws = []
             for d in Ds:
                 gauss = tf.exp(-tf.square(dist) / (2.0 * (d / 2.0) ** 2))
                 keep = tf.logical_and(tf.abs(dist) <= d, valid[:, None, :] > 0)
                 sc = tf.where(keep, scores, tf.constant(-1e9, scores.dtype))
-                ws.append(tf.nn.softmax(sc, axis=-1) * gauss)
+                wt = tf.nn.softmax(sc, axis=-1)
+                ws.append(wt if self.kind == "localm" else wt * gauss)
             if len(ws) == 1:
                 w = ws[0]
             else:
@@ -91,7 +96,7 @@ def main(s):
     D = int(os.environ.get("D", 3))
     SEED=s
 
-    saver_folder = "viz/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)+"_attn_"+ATTN+"_"+SCORE+"_D"+str(D)
+    saver_folder = "viz/Model_check_seed_"+str(SEED)+"_lr_"+str(LEARNING_RATE)+"_batch_"+str(BATCH_SIZE)+"_node_"+str(HIDDEN_NODES)+"_l_"+str(NUMBER_OF_LAYERS)+"_emb_"+str(EMB_SIZE)+"_ep_"+str(EPOCHS)+"_loss_"+LOSS+"_opt_"+OPT+"_bi_"+BI+"_dropout_"+str(DROPOUT)+"_attn_"+ATTN+"_"+SCORE+"_D"+str(D)+("_esacc" if os.environ.get("WEIGHTS") else "")
     if not os.path.exists(saver_folder):
             os.makedirs(saver_folder)
 
@@ -258,7 +263,9 @@ def main(s):
     validation_decoder_output = np.eye(output_dict_size)[encoded_validation_output.astype('int')]
 
     history = None
-    if os.path.isfile(saver_folder+'/model.h5'):
+    if os.environ.get("WEIGHTS"):
+        model.load_weights(os.environ["WEIGHTS"] + "/weights.h5")
+    elif os.path.isfile(saver_folder+'/model.h5'):
         model = load_model(saver_folder+'/model.h5')
     else:
         history = model.fit(x=[training_encoder_input, training_decoder_input], y=training_decoder_output,
@@ -335,7 +342,7 @@ def main(s):
         decoder_input = np.zeros(shape=(len(encoder_input), OUTPUT_LENGTH))
         decoder_input[:,0] = encoding.CHAR_CODE_START
         for i in range(1, OUTPUT_LENGTH):
-            output = model.predict([encoder_input, decoder_input]).argmax(axis=2)
+            output = model.predict([encoder_input, decoder_input], verbose=0).argmax(axis=2)
             decoder_input[:,i] = output[:,i]
         return decoder_input[:,1:]
 
@@ -351,6 +358,52 @@ def main(s):
         decoder_output = generate(text)
         return decode(output_decoding, decoder_output[0])
 
+
+    if os.environ.get("SUMMARY"):
+        import json
+        limit = int(os.environ.get("SUMMARY_N", 0))
+        pool = [w for w in testing_input if len(w) <= 8]
+        n_long = len(testing_input) - len(pool)
+        if limit:
+            pool = pool[:limit]
+        tot = np.zeros(7)
+        rows = []
+        for wd in pool:
+            seq, _ = generate_with_attn(wd)
+            k = len(decode(output_decoding, seq))
+            if k == 0:
+                continue
+            phi = np.abs(shapley(wd, seq)[:k])
+            per = np.zeros(7)
+            for i in range(phi.shape[0]):
+                for j in range(phi.shape[1]):
+                    per[min(max(j - i, -3), 3) + 3] += phi[i, j]
+            s = per.sum()
+            if s <= 0:
+                continue
+            tot += per
+            rows.append({"word": wd, "pred": decode(output_decoding, seq), "near": float(per[2:5].sum() / s), "share": (per / s).tolist()})
+        pooled = (tot / tot.sum()).tolist()
+        near_mean = float(np.mean([r["near"] for r in rows]))
+        print("SUMMARY words", len(rows), "excluded_long", n_long)
+        print("SUMMARY pooled share by offset -3..+3:", [round(x, 4) for x in pooled])
+        print("SUMMARY mean near-diagonal share (offsets -1..+1):", round(near_mean, 4))
+        json.dump({"model": saver_folder, "n_words": len(rows), "n_excluded_long": n_long, "offsets": list(range(-3, 4)), "pooled": pooled, "near_mean": near_mean, "rows": rows}, open(saver_folder + "/shapley_summary.json", "w"))
+        sys.exit(0)
+
+    if os.environ.get("DEMO"):
+        import sys
+        if len(sys.argv) > 2:
+            for w in sys.argv[2:]:
+                print(w, "->", to_arabic(w))
+        else:
+            print("Type an Arabizi word (empty line to quit)")
+            while True:
+                w = input("arabizi> ").strip()
+                if not w:
+                    break
+                print(w, "->", to_arabic(w))
+        sys.exit(0)
 
     common_american_names = ['zalameh', 'm7mad', 'a5bark', '7elo', 'kefak', 'tamam']
     for name in common_american_names:
